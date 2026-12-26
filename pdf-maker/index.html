@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>صور إلى PDF — أقل من 2 ميجا</title>
+<title>صور إلى PDF — أقل من 2 ميجا</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0b7a66"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PDF المريض">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:#f3f6f8;color:#17212b}.wrap{max-width:720px;margin:auto;padding:22px 16px 44px}h1{font-size:28px;margin:8px 0}.sub{color:#5a6b7a;line-height:1.8}.card{background:#fff;border:1px solid #dfe7ee;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 3px 14px #14304d12}label{font-weight:700;display:block;margin-bottom:8px}input[type=text]{width:100%;padding:14px;border:1px solid #cbd6df;border-radius:12px;font-size:18px}.pick{display:block;text-align:center;background:#0b7a66;color:#fff;padding:18px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer}.pick input{display:none}.hint{font-size:14px;color:#66788a;line-height:1.8;margin-top:10px}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}.thumb{position:relative}.thumb img{width:100%;height:112px;object-fit:cover;border-radius:10px;border:1px solid #dde5ec}.thumb span{position:absolute;top:6px;right:6px;background:#000a;color:#fff;border-radius:20px;padding:2px 8px;font-size:13px}.thumb button{position:absolute;bottom:6px;left:6px;border:0;border-radius:8px;padding:4px 8px;background:#fff;cursor:pointer}.main{width:100%;border:0;background:#1457a8;color:#fff;padding:17px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer}.main:disabled{opacity:.45}.status{margin-top:12px;line-height:1.8;color:#405568}.result{border-top:1px solid #e4ebf1;padding:14px 0}.result b{word-break:break-word}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button,.actions a{flex:1;text-align:center;border:0;border-radius:11px;padding:12px;text-decoration:none;font-weight:800;cursor:pointer;font-size:16px}.share{background:#25d366;color:#063b1c}.dl{background:#e9f0f7;color:#1457a8}.warn{background:#fff7e6;border:1px solid #f0d49a;border-radius:12px;padding:12px;line-height:1.8;margin-top:14px}
 </style></head><body><div class="wrap">
 <h1>📄 صور إلى PDF</h1><div class="sub">حوّل صور المستندات إلى ملف PDF باسم المريض. كل ملف أقل من 2 ميجا، ولو الصور كتير تتقسم تلقائيًا لعدة ملفات.</div>
-<div class="card"><label for="name">اسم المريض</label><input id="name" type="text" placeholder="اكتب اسم المريض هنا" autocomplete="off">
+<div class="card" id="installCard"><b>تثبيت الأداة على التليفون</b><div class="hint">ثبتها مرة واحدة، وبعدها هتفتح من أيقونة على الشاشة الرئيسية زي الأبليكيشن بالضبط.</div><button id="install" class="main" style="margin-top:12px;background:#0b7a66">تثبيت على التليفون</button><div id="installHint" class="hint"></div></div><div class="card"><label for="name">اسم المريض</label><input id="name" type="text" placeholder="اكتب اسم المريض هنا" autocomplete="off">
 <div class="warn">الصور والاسم بيتم معالجتهم على موبايلك فقط، ومفيش حاجة بتترفع لأي خادم. قبل الإرسال تأكد بنفسك من الجروب الصحيح.</div></div>
 <div class="card"><label class="pick">📷 اختر الصور أو صوّر مستند<input id="files" type="file" accept="image/*" multiple></label>
 <div class="hint">اختار الصور بالترتيب المطلوب. تقدر تضيف صور على دفعات، وتحذف أي صورة بالضغط على «حذف».</div><div id="thumbs" class="thumbs"></div></div>
@@ -77,4 +77,9 @@ async function share(list){
  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:files[0].name});return}catch(e){if(e.name==='AbortError')return}}
  alert('المشاركة المباشرة غير متاحة في هذا المتصفح. نزّل الملف ثم أرفقه من واتساب أو تيليجرام.');
 }
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installCard').style.display='none';
+$('install').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null}else{$('installHint').innerHTML='لو زر التثبيت ما ظهرش: افتح قائمة المتصفح ⋮ ثم اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>. على آيفون: زر المشاركة ثم <b>إضافة إلى الشاشة الرئيسية</b>.'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
