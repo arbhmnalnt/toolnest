@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صور إلى PDF — أقل من 2 ميجا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:#f3f6f8;color:#17212b}.wrap{max-width:720px;margin:auto;padding:22px 16px 44px}h1{font-size:28px;margin:8px 0}.sub{color:#5a6b7a;line-height:1.8}.card{background:#fff;border:1px solid #dfe7ee;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 3px 14px #14304d12}label{font-weight:700;display:block;margin-bottom:8px}input[type=text]{width:100%;padding:14px;border:1px solid #cbd6df;border-radius:12px;font-size:18px}.pick{display:block;text-align:center;background:#0b7a66;color:#fff;padding:18px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer}.pick input{display:none}.hint{font-size:14px;color:#66788a;line-height:1.8;margin-top:10px}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}.thumb{position:relative}.thumb img{width:100%;height:112px;object-fit:cover;border-radius:10px;border:1px solid #dde5ec}.thumb span{position:absolute;top:6px;right:6px;background:#000a;color:#fff;border-radius:20px;padding:2px 8px;font-size:13px}.thumb button{position:absolute;bottom:6px;left:6px;border:0;border-radius:8px;padding:4px 8px;background:#fff;cursor:pointer}.main{width:100%;border:0;background:#1457a8;color:#fff;padding:17px;border-radius:14px;font-size:19px;font-weight:800;cursor:pointer}.main:disabled{opacity:.45}.status{margin-top:12px;line-height:1.8;color:#405568}.result{border-top:1px solid #e4ebf1;padding:14px 0}.result b{word-break:break-word}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button,.actions a{flex:1;text-align:center;border:0;border-radius:11px;padding:12px;text-decoration:none;font-weight:800;cursor:pointer;font-size:16px}.share{background:#25d366;color:#063b1c}.dl{background:#e9f0f7;color:#1457a8}.warn{background:#fff7e6;border:1px solid #f0d49a;border-radius:12px;padding:12px;line-height:1.8;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>📄 صور إلى PDF</h1><div class="sub">حوّل صور المستندات إلى ملف PDF باسم المريض. كل ملف أقل من 2 ميجا، ولو الصور كتير تتقسم تلقائيًا لعدة ملفات.</div>
+<div class="card"><label for="name">اسم المريض</label><input id="name" type="text" placeholder="اكتب اسم المريض هنا" autocomplete="off">
+<div class="warn">الصور والاسم بيتم معالجتهم على موبايلك فقط، ومفيش حاجة بتترفع لأي خادم. قبل الإرسال تأكد بنفسك من الجروب الصحيح.</div></div>
+<div class="card"><label class="pick">📷 اختر الصور أو صوّر مستند<input id="files" type="file" accept="image/*" multiple></label>
+<div class="hint">اختار الصور بالترتيب المطلوب. تقدر تضيف صور على دفعات، وتحذف أي صورة بالضغط على «حذف».</div><div id="thumbs" class="thumbs"></div></div>
+<div class="card"><button id="make" class="main" disabled>إنشاء ملف PDF</button><div id="status" class="status"></div><div id="results"></div></div>
+</div>
+<script>
+const LIMIT=1950000, $=id=>document.getElementById(id); let items=[], outputs=[];
+$('files').addEventListener('change',e=>{for(const f of e.target.files){items.push({file:f,url:URL.createObjectURL(f)})}e.target.value='';render()});
+function render(){$('thumbs').innerHTML=items.map((x,i)=>`<div class="thumb"><img src="${x.url}"><span>${i+1}</span><button data-i="${i}">حذف</button></div>`).join('');document.querySelectorAll('.thumb button').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);render()});$('make').disabled=!items.length;$('status').textContent=items.length?`تم اختيار ${items.length} صورة.` :''}
+function cleanName(s){return (s||'مريض').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ')||'مريض'}
+async function bitmap(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){const img=new Image();img.src=URL.createObjectURL(file);await img.decode();return img}}
+async function jpegFor(file,target){
+ const bmp=await bitmap(file);let maxSide=1800,q=.82;
+ for(let attempt=0;attempt<14;attempt++){
+  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+  if(blob.size<=target||attempt===13)return{blob,w,h};
+  if(q>.48)q-=.08;else maxSide=Math.round(maxSide*.82);
+ }
+}
+function pdfBlob(pages){
+ const enc=new TextEncoder();let chunks=[],len=0,offsets=[];
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length};
+ const obj=(n,body)=>{offsets[n]=len;push(`${n} 0 obj\n`);if(typeof body==='function')body();else push(body);push('\nendobj\n')};
+ push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const pageNums=pages.map((_,i)=>4+i*3),contentNums=pages.map((_,i)=>5+i*3),imgNums=pages.map((_,i)=>6+i*3);
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,`<< /Type /Pages /Kids [${pageNums.map(n=>n+' 0 R').join(' ')}] /Count ${pages.length} >>`);
+ obj(3,'<< /Producer (ToolNest PDF Maker) >>');
+ pages.forEach((p,i)=>{
+  const landscape=p.w>p.h,pw=landscape?841.89:595.28,ph=landscape?595.28:841.89,margin=24;
+  const scale=Math.min((pw-margin*2)/p.w,(ph-margin*2)/p.h),dw=p.w*scale,dh=p.h*scale,x=(pw-dw)/2,y=(ph-dh)/2;
+  obj(pageNums[i],`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${imgNums[i]} 0 R >> >> /Contents ${contentNums[i]} 0 R >>`);
+  const stream=`q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im${i} Do Q`;
+  obj(contentNums[i],`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  offsets[imgNums[i]]=len;push(`${imgNums[i]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`);push(p.bytes);push('\nendstream\nendobj\n');
+ });
+ const xref=len,count=4+pages.length*3;push(`xref\n0 ${count}\n0000000000 65535 f \n`);
+ for(let n=1;n<count;n++)push(String(offsets[n]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${count} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(chunks,{type:'application/pdf'});
+}
+$('make').onclick=async()=>{
+ $('make').disabled=true;outputs=[];$('results').innerHTML='';
+ try{
+  const perImage=Math.max(180000,Math.floor((LIMIT-20000)/Math.min(items.length,6)));
+  let pages=[],used=0;
+  for(let i=0;i<items.length;i++){
+   $('status').textContent=`جاري تجهيز الصورة ${i+1} من ${items.length}...`;
+   let img=await jpegFor(items[i].file,perImage);
+   if(pages.length&&used+img.blob.size+3000>LIMIT){outputs.push(pdfBlob(pages));pages=[];used=0}
+   if(img.blob.size+3000>LIMIT)img=await jpegFor(items[i].file,LIMIT-10000);
+   pages.push({bytes:new Uint8Array(await img.blob.arrayBuffer()),w:img.w,h:img.h});used+=img.blob.size+3000;
+  }
+  if(pages.length)outputs.push(pdfBlob(pages));
+  const base=cleanName($('name').value);
+  outputs=outputs.map((blob,i)=>({blob,name:outputs.length===1?`${base}.pdf`:`${base} - جزء ${i+1} من ${outputs.length}.pdf`}));
+  $('status').innerHTML=`تم إنشاء <b>${outputs.length}</b> ملف PDF. كل ملف أقل من 2 ميجا.`;
+  $('results').innerHTML=outputs.map((o,i)=>`<div class="result"><b>${o.name}</b><br>الحجم: ${(o.blob.size/1048576).toFixed(2)} ميجا<div class="actions"><button class="share" data-share="${i}">مشاركة واتساب / تيليجرام</button><a class="dl" download="${o.name}" href="${URL.createObjectURL(o.blob)}">تنزيل</a></div></div>`).join('')+(outputs.length>1?`<div class="actions"><button class="share" id="shareAll">مشاركة كل الملفات مرة واحدة</button></div>`:'');
+  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>share([outputs[+b.dataset.share]]));
+  const all=$('shareAll');if(all)all.onclick=()=>share(outputs);
+ }catch(e){$('status').textContent='حصلت مشكلة أثناء إنشاء الملف. جرّب عدد صور أقل أو صورة أخرى.';console.error(e)}
+ $('make').disabled=false;
+};
+async function share(list){
+ const files=list.map(o=>new File([o.blob],o.name,{type:'application/pdf'}));
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:files[0].name});return}catch(e){if(e.name==='AbortError')return}}
+ alert('المشاركة المباشرة غير متاحة في هذا المتصفح. نزّل الملف ثم أرفقه من واتساب أو تيليجرام.');
+}
+</script></body></html>
