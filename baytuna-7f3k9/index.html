@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بيتنا مع بعض — أحمد ومنة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#ffe9d6,#fff7e8 55%,#dff3e4);min-height:100vh;color:#4a3428;padding:14px}
+.wrap{max-width:620px;margin:0 auto}
+h1{text-align:center;font-size:2.1rem;margin:8px 0 4px}
+.sub{text-align:center;color:#7a5c4d;margin-bottom:12px;line-height:1.7}
+.bar,.stats,.mission,.log{background:#ffffffc9;border-radius:16px;box-shadow:0 3px 12px rgba(74,52,40,.10)}
+.bar{padding:11px 13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:900;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:transparent;box-shadow:none;margin-bottom:10px}
+.stat{background:#fff;border-radius:14px;padding:9px 2px;text-align:center;font-weight:900;box-shadow:0 2px 8px rgba(74,52,40,.08)}
+.stat small{display:block;color:#8a6d5d;font-weight:700}
+.mission{padding:11px 13px;margin-bottom:10px;line-height:1.8;border:2px dashed #e8b06a;background:#fff8dc}
+.progress{height:13px;background:#fff;border-radius:999px;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#f2a65a,#e76f51);transition:width .45s}
+.scene{position:relative;min-height:330px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#bfe6f7 0 58%,#9ed3a6 59% 100%);box-shadow:0 7px 24px rgba(74,52,40,.16);margin-bottom:12px}
+.sun{position:absolute;top:22px;left:28px;font-size:3rem}
+.cloud{position:absolute;top:34px;right:34px;font-size:2.6rem;opacity:.95}
+.house{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:300px;height:245px}
+.part{position:absolute;opacity:0;transform:translateY(18px) scale(.92);transition:.55s ease;filter:drop-shadow(0 4px 4px rgba(0,0,0,.16))}
+.part.show{opacity:1;transform:none}
+.foundation{left:25px;right:25px;bottom:0;height:28px;background:#9b8c7a;border-radius:8px}
+.walls{left:48px;right:48px;bottom:28px;height:132px;background:linear-gradient(#fff2d9,#ffe0b8);border:5px solid #c98b5e;border-radius:8px}
+.roof{left:20px;right:20px;bottom:158px;height:82px;background:#c95d4f;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.door{left:128px;bottom:28px;width:48px;height:88px;background:#8b5e3c;border-radius:24px 24px 4px 4px;border:4px solid #6f4529}
+.window{bottom:96px;width:48px;height:48px;background:#bfe6f7;border:5px solid #fff;border-radius:10px}
+.win1{left:66px}.win2{right:66px}
+.lights{left:35px;right:35px;bottom:150px;text-align:center;font-size:1.25rem;letter-spacing:8px}
+.garden{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:1.7rem;letter-spacing:5px}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:1.9;font-weight:800;color:#5d7a62}
+.hint{text-align:center;font-weight:900;margin-bottom:9px;font-size:1.08rem}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.card{border:3px solid #fff;background:#fff;border-radius:19px;padding:14px 6px 11px;cursor:pointer;box-shadow:0 4px 14px rgba(74,52,40,.12);font-family:inherit;min-height:168px;transition:.15s}
+.card:active{transform:scale(.95)}.card:hover{border-color:#f2a65a}.card:disabled{opacity:.45}
+.card .icon{font-size:2.8rem;display:block;line-height:1.15}
+.card .name{display:block;font-weight:900;margin-top:6px;color:#4a3428}
+.card .meta{display:block;margin-top:6px;font-size:.83rem;color:#7a5c4d;line-height:1.6}
+.log{padding:10px 13px;text-align:center;line-height:1.7;min-height:48px;margin-bottom:12px}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button.action{border:none;cursor:pointer;font-family:inherit;font-weight:900;padding:12px 20px;border-radius:999px;background:#e76f51;color:#fff;box-shadow:0 4px 14px rgba(231,111,81,.3)}
+button.secondary{background:#fff;color:#4a3428}
+.celebrate{display:none;background:#fff;border-radius:22px;padding:20px;text-align:center;line-height:1.9;box-shadow:0 6px 22px rgba(74,52,40,.14);margin-bottom:12px}
+.celebrate.show{display:block}
+.celebrate .big{font-size:2.8rem}
+.modal{display:none;position:fixed;inset:0;background:rgba(74,52,40,.55);z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.challenge{background:#fff;border-radius:24px;max-width:520px;width:100%;padding:22px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.25);line-height:1.8}
+.challenge h2{margin-bottom:8px}.challenge .big{font-size:3rem;min-height:64px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.choice{border:3px solid #ffe0b8;background:#fff8dc;border-radius:16px;padding:14px 5px;font-family:inherit;font-weight:900;font-size:1.15rem;cursor:pointer}
+.choice:active{transform:scale(.95)}
+.starbox{position:relative;height:190px;background:linear-gradient(180deg,#26355f,#4a5f9e);border-radius:18px;overflow:hidden;margin-top:12px}
+.catch{position:absolute;border:none;background:transparent;font-size:2.6rem;cursor:pointer;transition:.35s}
+@media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}.card{min-height:178px}.house{width:270px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏡 بيتنا مع بعض</h1>
+<p class="sub">لعبة أحمد ومنة — ابنوا البيت خطوة خطوة، وبعد ما يخلص كمّلوا تزيينه بمهام صغيرة جديدة.</p>
+<div class="bar"><span id="turn">جاهزين؟</span><span id="day">اليوم 0</span><span id="stage">لسه بنبدأ</span></div>
+<div class="stats">
+<div class="stat">🪵 <span id="wood">0</span><small>الخشب</small></div>
+<div class="stat">🧱 <span id="stone">0</span><small>الطوب</small></div>
+<div class="stat">❤️ <span id="hearts">3</span><small>القلوب</small></div>
+<div class="stat">⭐ <span id="stars">0</span><small>النجوم</small></div>
+</div>
+<div class="mission" id="mission">🎯 <b>المهمة:</b> اجمعوا الخشب والطوب وابنوا البيت قبل مطر اليوم 14. لو المطر جه قبل ما تخلصوا، هتكملوا عادي من غير خسارة قاسية.</div>
+<div class="progress"><div id="fill"></div></div>
+<div class="scene">
+<div class="sun">☀️</div><div class="cloud" id="cloud">☁️</div>
+<div class="empty" id="empty">الأرض فاضية وجميلة…<br>كل اختيار منكم هيقرّب البيت خطوة 🌱</div>
+<div class="house">
+<div class="part foundation" id="p-foundation"></div>
+<div class="part walls" id="p-walls"></div>
+<div class="part roof" id="p-roof"></div>
+<div class="part door" id="p-door"></div>
+<div class="part window win1" id="p-win1"></div>
+<div class="part window win2" id="p-win2"></div>
+<div class="part lights" id="p-lights">✨💡✨💡✨</div>
+</div>
+<div class="garden" id="garden"></div>
+</div>
+<div class="celebrate" id="celebrate"><div class="big">🎉🏡❤️</div><b>البيت خلص!</b><br>بس اللعبة ما خلصتش. دلوقتي كل مهمة صغيرة هتضيف زينة أو ركن جديد، وكل مرة هتبقى مختلفة.</div>
+<p class="hint" id="hint">اضغطوا ابدأ اللعب</p>
+<div class="cards" id="cards"></div>
+<div class="log" id="log">كل واحد فيكم يختار بطاقة في دوره. فكروا مع بعض قبل الاختيار.</div>
+<div class="modal" id="modal"><div class="challenge">
+<h2 id="chTitle">تحدي صغير</h2><div class="big" id="chBig">⭐</div>
+<p id="chText"></p><div id="chBody"></div>
+</div></div>
+<div class="actions">
+<button class="action" id="start">ابدأ اللعب</button>
+<button class="action secondary" id="restart">من الأول</button>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const players=['أحمد','منة'];
+const stages=[
+ {id:'foundation',name:'الأساس',wood:0,stone:3},
+ {id:'walls',name:'الجدران',wood:2,stone:4},
+ {id:'roof',name:'السقف',wood:5,stone:0},
+ {id:'door',name:'الباب',wood:3,stone:0},
+ {id:'win1',name:'الشباك الأول',wood:2,stone:1},
+ {id:'win2',name:'الشباك الثاني',wood:2,stone:1},
+ {id:'lights',name:'أنوار البيت',wood:1,stone:0}
+];
+const actions=[
+ {icon:'🪵',name:'نجمع خشب',meta:'+3 خشب',run:s=>s.wood+=3},
+ {icon:'🧱',name:'نجيب طوب',meta:'+3 طوب',run:s=>s.stone+=3},
+ {icon:'🧺',name:'سلة صغيرة',meta:'+2 خشب و+1 طوب',run:s=>{s.wood+=2;s.stone+=1}},
+ {icon:'☕',name:'استراحة حلوة',meta:'+1 قلب و+1 نجمة',run:s=>{s.hearts++;s.stars++}},
+ {icon:'🌸',name:'نزرع ورد',meta:'+2 نجمة وورد في الحديقة',run:s=>{s.stars+=2;s.flowers++}},
+ {icon:'🔨',name:'شغل سريع',meta:'+4 من المادة الناقصة',run:s=>{if(s.wood<=s.stone)s.wood+=4;else s.stone+=4}},
+ {icon:'🎁',name:'هدية جار',meta:'+2 خشب و+2 طوب',run:s=>{s.wood+=2;s.stone+=2}},
+ {icon:'💡',name:'فكرة ذكية',meta:'+3 نجوم',run:s=>s.stars+=3}
+];
+const decor=['🌻','🌷','🪴','🦋','🐦','🌳','🪑','🧸','🖼️','🕯️','📚','🎈'];
+let s;
+function reset(){
+ s={day:0,turn:0,wood:0,stone:0,hearts:3,stars:0,stage:0,flowers:0,decor:0,started:false,rained:false,challenges:0};
+ stages.forEach(x=>$('p-'+x.id).classList.remove('show'));
+ $('garden').textContent='';$('empty').style.display='flex';$('celebrate').classList.remove('show');
+ $('cloud').textContent='☁️';$('cards').innerHTML='';$('hint').textContent='اضغطوا ابدأ اللعب';
+ $('log').textContent='كل واحد فيكم يختار بطاقة في دوره. فكروا مع بعض قبل الاختيار.';
+ $('start').style.display='inline-block';render();
+}
+function render(){
+ $('wood').textContent=s.wood;$('stone').textContent=s.stone;$('hearts').textContent=s.hearts;$('stars').textContent=s.stars;
+ $('day').textContent='اليوم '+s.day;
+ $('turn').textContent=s.started?('دور '+players[s.turn]):'جاهزين؟';
+ const next=stages[s.stage];
+ $('stage').textContent=next?('التالي: '+next.name):'البيت كامل 🏡';
+ $('fill').style.width=(s.stage/stages.length*100)+'%';
+ if(next){
+   $('mission').innerHTML='🎯 <b>المهمة:</b> ابنوا <b>'+next.name+'</b> — محتاج '+next.wood+' خشب و'+next.stone+' طوب. المطر جاي في اليوم 14.';
+ }else{
+   $('mission').innerHTML='🎯 <b>مهمة التزيين:</b> اجمعوا 5 نجوم أو ازرعوا وردة عشان تضيفوا زينة جديدة للبيت.';
+ }
+}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function draw(){
+ const picks=shuffled(actions).slice(0,3);
+ $('cards').innerHTML='';
+ $('hint').textContent=players[s.turn]+' يختار بطاقة';
+ picks.forEach(a=>{
+  const b=document.createElement('button');b.className='card';
+  b.innerHTML='<span class="icon">'+a.icon+'</span><span class="name">'+a.name+'</span><span class="meta">'+a.meta+'</span>';
+  b.onclick=()=>choose(a);$('cards').appendChild(b);
+ });
+}
+function tryBuild(messages){
+ let built=true;
+ while(built&&s.stage<stages.length){
+  const n=stages[s.stage];built=false;
+  if(s.wood>=n.wood&&s.stone>=n.stone){
+   s.wood-=n.wood;s.stone-=n.stone;$('p-'+n.id).classList.add('show');$('empty').style.display='none';
+   s.stars+=2;messages.push('اتبنى '+n.name+' وكسبتوا نجمتين ⭐');s.stage++;built=true;
+   if(s.stage===stages.length)$('celebrate').classList.add('show');
+  }
+ }
+}
+function decorate(messages){
+ if(s.stage>=stages.length&&s.stars>=5){
+  s.stars-=5;const d=decor[s.decor%decor.length];s.decor++;
+  $('garden').textContent+=d;messages.push('ضفتوا زينة جديدة للبيت '+d);
+ }
+}
+function choose(a){
+ [...$('cards').children].forEach(b=>b.disabled=true);
+ s.day++;const who=players[s.turn];a.run(s);
+ const messages=[who+' اختار: '+a.name];
+ if(s.flowers>0){$('garden').textContent='🌸'.repeat(Math.min(s.flowers,8))+(s.decor?' '+$('garden').textContent.replaceAll('🌸',''):'');}
+ if(s.day===14&&s.stage<stages.length&&!s.rained){
+  s.rained=true;$('cloud').textContent='🌧️';s.hearts=Math.max(1,s.hearts-1);
+  messages.push('المطر جه، بس انتوا مع بعض فهتكملوا عادي ❤️');
+ }
+ tryBuild(messages);decorate(messages);
+ $('log').textContent=messages.join(' — ');
+ s.turn=1-s.turn;render();if(s.day%3===0){setTimeout(startChallenge,750)}else{setTimeout(draw,650)}
+}
+
+function closeChallenge(msg,reward){
+ if(reward)reward();
+ $('modal').classList.remove('show');
+ $('log').textContent=msg;
+ render();setTimeout(draw,500);
+}
+function startChallenge(){
+ s.challenges++;
+ const type=s.challenges%3;
+ $('modal').classList.add('show');$('chBody').innerHTML='';
+ if(type===1){
+  const seq=['🌸','🪵','⭐'].sort(()=>Math.random()-.5);
+  $('chTitle').textContent='🧠 تحدي الذاكرة';
+  $('chBig').textContent=seq.join(' ');
+  $('chText').textContent='احفظوا ترتيب الرموز مع بعض… هتختفي بعد 3 ثواني.';
+  setTimeout(()=>{
+   $('chBig').textContent='؟ ؟ ؟';
+   $('chText').textContent='إيه كان الترتيب الصح؟';
+   const opts=[seq,[...seq].reverse(),[seq[1],seq[0],seq[2]]].sort(()=>Math.random()-.5);
+   const box=document.createElement('div');box.className='choices';
+   opts.forEach(o=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=o.join(' ');
+    b.onclick=()=>closeChallenge(o.join()===seq.join()?'برافو! ذاكرتكم مع بعض قوية، كسبتوا 3 نجوم ⭐':'قريبة! مفيش خسارة، خدوا نجمة واحدة للمحاولة ⭐',()=>s.stars+=o.join()===seq.join()?3:1);
+    box.appendChild(b);
+   });$('chBody').appendChild(box);
+  },3000);
+ }else if(type===2){
+  const qs=[
+   {q:'عايزين نثبت مسمار في الخشب، نستخدم إيه؟',a:'🔨 مطرقة',opts:['🔨 مطرقة','🪚 منشار','🪣 جردل']},
+   {q:'الوردة عطشانة، أول حاجة نعملها إيه؟',a:'💧 نسقيها',opts:['💧 نسقيها','✂️ نقصها','🌑 نغطيها']},
+   {q:'الدنيا ضلمت في البيت، نركب إيه؟',a:'💡 لمبة',opts:['💡 لمبة','🧱 طوب','🪵 خشب']},
+   {q:'عايزين نفتح الشباك للهوا، نعمل إيه؟',a:'🪟 نفتح الشباك',opts:['🪟 نفتح الشباك','🔒 نقفل الباب','🧱 نبني حيطة']}
+  ];
+  const item=qs[Math.floor(Math.random()*qs.length)];
+  $('chTitle').textContent='🛠️ تحدي الأداة الصح';
+  $('chBig').textContent='🤔';$('chText').textContent=item.q;
+  const box=document.createElement('div');box.className='choices';
+  item.opts.sort(()=>Math.random()-.5).forEach(o=>{
+   const b=document.createElement('button');b.className='choice';b.textContent=o;
+   b.onclick=()=>closeChallenge(o===item.a?'صح! كسبتوا خشب وطوب ونجمتين 🎉':'مش دي، بس الجار ساعدكم بخشب وطوب ❤️',()=>{s.wood++;s.stone++;if(o===item.a)s.stars+=2});
+   box.appendChild(b);
+  });$('chBody').appendChild(box);
+ }else{
+  $('chTitle').textContent='⭐ امسكوا النجوم';
+  $('chBig').textContent='✨';$('chText').textContent='اضغطوا على 5 نجوم قبل ما تختفي. واحدة واحدة، من غير استعجال قاسي.';
+  const box=document.createElement('div');box.className='starbox';$('chBody').appendChild(box);
+  let caught=0,shown=0;
+  function spawn(){
+   if(caught>=5)return closeChallenge('مسكتوا 5 نجوم! البيت نور أكتر ✨',()=>s.stars+=3);
+   if(shown>=9)return closeChallenge('مسكتوا '+caught+' نجوم، وده كفاية عشان تكسبوا نجمتين ✨',()=>s.stars+=2);
+   shown++;const b=document.createElement('button');b.className='catch';b.textContent='⭐';
+   b.style.left=(8+Math.random()*78)+'%';b.style.top=(8+Math.random()*68)+'%';
+   let done=false;
+   b.onclick=()=>{if(done)return;done=true;caught++;b.remove();$('chText').textContent='مسكتوا '+caught+' من 5 نجوم';spawn()};
+   box.appendChild(b);
+   setTimeout(()=>{if(!done){done=true;b.remove();spawn()}},1800);
+  }
+  spawn();
+ }
+}
+
+$('start').onclick=()=>{s.started=true;$('start').style.display='none';render();draw();};
+$('restart').onclick=reset;
+reset();
+</script>
+</body>
+</html>
